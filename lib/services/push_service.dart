@@ -33,6 +33,7 @@ import 'api_client.dart';
 import '../screens/review/review_queue_screen.dart';
 import '../screens/attendance_screen.dart';
 import '../screens/electricity_screen.dart';
+import '../screens/followups_screen.dart';
 import '../screens/factory_screen.dart';
 import '../screens/factory_tractor_diesel_screen.dart';
 import '../screens/machine_maintenance_screen.dart';
@@ -314,6 +315,9 @@ class PushService {
         break;
       case 'machine_pf':
         screen = returned ? MachinePfScreen(returnedRecordId: id, adminNote: note) : const MachinePfScreen();
+        break;
+      case 'followups':
+        screen = const FollowupsScreen();
         break;
       case 'raw_material':
         screen = const RawMaterialScreen();

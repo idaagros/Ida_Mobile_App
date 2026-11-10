@@ -74,6 +74,18 @@ const List<(String, String, List<(String, String, String)>)> kPermGroups = [
       ('transport', 'Transport directory', ''),
     ]
   ),
+  (
+    'accounts',
+    'Accounts',
+    [
+      ('daily_expenses', 'Daily expenses', 'Journal per day'),
+      ('bank_recon', 'Bank statement check', 'web only'),
+      ('purchase_bills', 'Purchase bills', 'web only'),
+      ('supplier_payments', 'Pay suppliers', 'post to Tally'),
+      ('farm_books', 'Farm books', 'web only, view'),
+      ('factory_books', 'Factory books', 'web only, view'),
+    ]
+  ),
 ];
 
 const List<String> kLevelOrder = [
@@ -250,6 +262,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
   void _viewEverything() {
     setState(() {
       for (final m in kModuleDefinitions) {
+        // The Accounts (Tally) screens must be ticked one by one.
+        if (m['sensitive'] == 'true') continue;
         (_perms[m['key']!] ??= <String>{}).add('view');
       }
     });

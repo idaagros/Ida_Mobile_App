@@ -58,6 +58,8 @@ import 'password_screen.dart';
 import 'otp_approvals_screen.dart';
 import 'factory/inventory_screen.dart';
 import 'factory/contractor_screen.dart';
+import 'followups_screen.dart';
+import 'raw_material/rm_pay_screen.dart';
 
 // ── Returned record model ─────────────────────────────────────────────────────
 class ReturnedRecord {
@@ -1253,6 +1255,41 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ],
 
+              // ── Accounts (Tally): ticked per user in Users & permissions ─
+              // Nothing here is shown unless an admin ticked it. The other
+              // Accounts screens (bank check, books, purchase bills) are web only.
+              if (_can('daily_expenses') || _can('supplier_payments')) ...[
+                const SizedBox(height: 20),
+                _sectionHeader('Accounts (Tally)'),
+                const SizedBox(height: 12),
+                _tileGrid(context, [
+                  if (_can('daily_expenses'))
+                    _tile(
+                      icon: Icons.receipt_long_outlined,
+                      label: 'Daily Expenses',
+                      sub: 'Say or type the day\'s expenses: one Journal voucher a day in Tally',
+                      iconBg: const Color(0xFFE8F5E2),
+                      iconColor: idaGreen,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const DailyJvScreen())),
+                    ),
+                  if (_can('supplier_payments'))
+                    _tile(
+                      icon: Icons.currency_rupee,
+                      label: 'Pay Suppliers',
+                      sub: 'Say or type a payment: entered in Tally as a Payment voucher',
+                      iconBg: const Color(0xFFFFF3E0),
+                      iconColor: const Color(0xFFE65100),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RmPayScreen())),
+                    ),
+                ]),
+              ],
+
               // ── Administration (admin only) ────────────────────────────
               if (_isAdmin || _canReview || _canDispatchReview) ...[
                 const SizedBox(height: 20),
@@ -1260,6 +1297,18 @@ class _DashboardScreenState extends State<DashboardScreen>
                     AppLocalizations.of(context)!.sectionAdministration),
                 const SizedBox(height: 12),
                 _tileGrid(context, [
+                  if (_isAdmin)
+                    _tile(
+                      icon: Icons.notifications_active_outlined,
+                      label: 'Follow-ups',
+                      sub: 'Speak the morning farm plan; get reminders to ask how it went',
+                      iconBg: const Color(0xFFE8F5E2),
+                      iconColor: const Color(0xFF3B7A28),
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const FollowupsScreen())),
+                    ),
                   if (_canReview)
                     _tile(
                       icon: Icons.fact_check_outlined,
@@ -1328,18 +1377,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                     // gated by _can('farm_masters') instead of admin-only —
                     // an admin still sees it there too (_can treats admin
                     // as having every module).
-                    _tile(
-                      icon: Icons.receipt_long_outlined,
-                      label: 'Daily Expenses',
-                      sub:
-                          'Say or type the day\'s expenses: one Journal voucher a day in Tally',
-                      iconBg: const Color(0xFFE8F5E2),
-                      iconColor: idaGreen,
-                      onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const DailyJvScreen())),
-                    ),
                     _tile(
                       icon: Icons.tv_outlined,
                       label: "Owner's dashboard",

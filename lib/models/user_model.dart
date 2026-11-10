@@ -206,6 +206,71 @@ const List<Map<String, String>> kModuleDefinitions = [
     'route': '/passwords',
     'icon': 'vpn_key',
   },
+  // ── Accounts (Nov 2026): screens that read from / write to TallyPrime ──────
+  // Nothing is ticked by default and only an admin can grant them. 'sensitive'
+  // keeps "View everything" in the user form from ticking them. Daily expenses
+  // and Pay suppliers have phone screens; the other four are web only for now
+  // (the tick still applies to the same user on the web).
+  {
+    'key': 'daily_expenses',
+    'levels': 'view,add,delete',
+    'label': 'Daily Expenses',
+    'description':
+        'One Journal voucher per day in Tally: view the day, add expenses (typed or by voice), delete an entry',
+    'route': '/daily-expenses',
+    'icon': 'receipt_long',
+    'sensitive': 'true',
+  },
+  {
+    'key': 'bank_recon',
+    'levels': 'view,add,delete',
+    'label': 'Bank Statement Check',
+    'description':
+        'Compare bank statements with Tally (web only). Add = upload, run the check and add missing entries to Tally; Delete = delete a saved report',
+    'route': '/bank-reconciliation',
+    'icon': 'account_balance',
+    'sensitive': 'true',
+  },
+  {
+    'key': 'farm_books',
+    'levels': 'view',
+    'label': 'Farm Books',
+    'description':
+        'Cost and profit per farm and crop, read from the farm Tally company (web only; view only, set-up stays with admins)',
+    'route': '/farm-books',
+    'icon': 'agriculture',
+    'sensitive': 'true',
+  },
+  {
+    'key': 'factory_books',
+    'levels': 'view',
+    'label': 'Factory Books',
+    'description':
+        'Profit, cost per tonne and money owed for the pellet factory, read from Tally (web only; view only, set-up stays with admins)',
+    'route': '/factory-books',
+    'icon': 'factory',
+    'sensitive': 'true',
+  },
+  {
+    'key': 'purchase_bills',
+    'levels': 'view,add',
+    'label': 'Purchase Bills',
+    'description':
+        'Photo of a supplier bill to a Purchase voucher in Tally (web only). Add = read a bill and post it',
+    'route': '/purchase-bills',
+    'icon': 'receipt',
+    'sensitive': 'true',
+  },
+  {
+    'key': 'supplier_payments',
+    'levels': 'view,add,update',
+    'label': 'Pay Suppliers',
+    'description':
+        'Enter supplier payments (typed or by voice) and post them to Tally. Add = enter a payment; Edit = retry or cancel one waiting for Tally',
+    'route': '/pay-suppliers',
+    'icon': 'currency_rupee',
+    'sensitive': 'true',
+  },
 ];
 
 // ─── Section-scoped modules ──────────────────────────────────────────────
