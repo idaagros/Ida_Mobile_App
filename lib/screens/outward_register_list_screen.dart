@@ -64,6 +64,29 @@ class _OutwardRegisterListScreenState extends State<OutwardRegisterListScreen> {
     return '$approved of 5 sections approved';
   }
 
+  // Dispatches read from Tally: a small tag; orange while party / destination still need picking.
+  Widget _tallyTag(Map r) {
+    if (r['tally_dn_guid'] == null && r['tally_sales_guid'] == null) {
+      return const SizedBox.shrink();
+    }
+    final fix = r['party_name'] == 'Unmatched (Tally)' ||
+        r['destination_name'] == 'Unmatched (Tally)' ||
+        r['transporter_name'] == 'To be filled';
+    final text = fix
+        ? 'Tally · needs fixing'
+        : (r['tally_sales_guid'] != null
+            ? 'Tally · delivered'
+            : 'Tally · on the way');
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Text(text,
+          style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fix ? const Color(0xFF8C3F06) : idaGreen)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -173,6 +196,7 @@ class _OutwardRegisterListScreenState extends State<OutwardRegisterListScreen> {
                                                       fontSize: 12,
                                                       color:
                                                           Color(0xFF6B7280))),
+                                              _tallyTag(r),
                                               Text(
                                                 date != null
                                                     ? DateFormat('dd-MMM-yyyy')

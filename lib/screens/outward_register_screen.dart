@@ -305,6 +305,10 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (_fromTally) ...[
+                        _buildTallyCard(),
+                        const SizedBox(height: 12),
+                      ],
                       _buildHeaderCard(),
                       if (errorMessage != null) ...[
                         const SizedBox(height: 12),
@@ -478,6 +482,108 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
     return labels[key] ?? key;
   }
 
+  // ── Dispatches read from Tally (Delivery Note / Sales voucher), Nov 2026 ──
+  bool get _fromTally =>
+      fullRecord != null &&
+      (fullRecord!['tally_dn_guid'] != null ||
+          fullRecord!['tally_sales_guid'] != null);
+
+  // Party / destination / transporter still the placeholders the Tally reader used.
+  bool get _tallyFix =>
+      _fromTally &&
+      (fullRecord!['party_name'] == 'Unmatched (Tally)' ||
+          fullRecord!['destination_name'] == 'Unmatched (Tally)' ||
+          fullRecord!['transporter_name'] == 'To be filled');
+
+  Future<void> _saveTallyChoice(String field, int? id) async {
+    if (id == null) return;
+    await _saveHeaderField(field, id.toString());
+    await _loadRecord();
+  }
+
+  String _tons(dynamic v) {
+    final n = double.tryParse(v?.toString() ?? '');
+    return n == null ? '—' : '${n.toStringAsFixed(3)} t';
+  }
+
+  Widget _tallyLine(String label, String value, {bool warn = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        Expanded(
+            child: Text(label,
+                style:
+                    const TextStyle(fontSize: 12, color: Color(0xFF6B7280)))),
+        Text(value,
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: warn ? const Color(0xFF9E2419) : idaDark)),
+      ]),
+    );
+  }
+
+  Widget _buildTallyCard() {
+    final r = fullRecord!;
+    final dn = double.tryParse(r['tally_dn_qty']?.toString() ?? '');
+    final sl = double.tryParse(r['tally_sales_qty']?.toString() ?? '');
+    final short = (dn != null && sl != null) ? dn - sl : null;
+    final pct = (short != null && dn! > 0) ? short / dn! * 100 : null;
+    final fix = _tallyFix;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: fix ? const Color(0xFFFFFAF5) : const Color(0xFFF5FAF1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+            color: fix ? const Color(0xFFF6C9A3) : const Color(0xFFD6E8C8),
+            width: 1.5),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.receipt_long, color: idaGreen, size: 18),
+          const SizedBox(width: 8),
+          const Text('From Tally',
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w700, color: idaDark)),
+          if (fix) ...[
+            const SizedBox(width: 8),
+            const Text('Needs fixing',
+                style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF8C3F06))),
+          ],
+        ]),
+        const SizedBox(height: 8),
+        if (r['tally_gone'] == 1 || r['tally_gone'] == true)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 6),
+            child: Text('No longer in Tally: please check it.',
+                style: TextStyle(fontSize: 12, color: Color(0xFF8C3F06))),
+          ),
+        _tallyLine('Delivery Note',
+            r['tally_dn_no'] != null ? 'No. ${r['tally_dn_no']}' : 'None in Tally'),
+        _tallyLine('Weight at factory', _tons(r['tally_dn_qty'])),
+        _tallyLine('Sales voucher',
+            r['tally_sales_no'] != null ? 'No. ${r['tally_sales_no']}' : 'Not made yet'),
+        _tallyLine('Weight at destination', _tons(r['tally_sales_qty'])),
+        _tallyLine(
+            'Shortage',
+            short == null
+                ? '—'
+                : '${short.toStringAsFixed(3)} t${pct != null ? ' (${pct.toStringAsFixed(1)}%)' : ''}',
+            warn: pct != null && pct > 1),
+        if (fix) ...[
+          const SizedBox(height: 8),
+          Text(
+              'Tally says party "${r['tally_party'] ?? '—'}", destination "${r['tally_destination'] ?? '—'}". Choose the matching ones below.',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF6B4A1F))),
+        ],
+      ]),
+    );
+  }
+
   // ── Header card: mandatory-at-creation fields, plus the small
   // "fill whenever known" fields (invoice/delivery note/driver) that
   // don't belong to a section and don't need approval. ───────────────
@@ -529,19 +635,24 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
         const SizedBox(height: 12),
         _textField(transporterCtrl, 'Transporter Name',
             hint: 'Sharma Transport Co.',
-            enabled: isNewRecord,
+            enabled: isNewRecord || _tallyFix,
             onSubmitted: isNewRecord
                 ? null
                 : (v) => _saveHeaderField('transporter_name', v)),
         const SizedBox(height: 12),
         _dropdown('Party', partyId, parties,
-            enabled: isNewRecord,
-            onChanged: isNewRecord ? (v) => setState(() => partyId = v) : null),
+            enabled: isNewRecord || _tallyFix,
+            onChanged: isNewRecord
+                ? (v) => setState(() => partyId = v)
+                : (_tallyFix ? (v) => _saveTallyChoice('party_id', v) : null)),
         const SizedBox(height: 12),
         _dropdown('Destination', destinationId, destinations,
-            enabled: isNewRecord,
-            onChanged:
-                isNewRecord ? (v) => setState(() => destinationId = v) : null),
+            enabled: isNewRecord || _tallyFix,
+            onChanged: isNewRecord
+                ? (v) => setState(() => destinationId = v)
+                : (_tallyFix
+                    ? (v) => _saveTallyChoice('destination_id', v)
+                    : null)),
         if (!isNewRecord) ...[
           const SizedBox(height: 16),
           const Divider(height: 1),

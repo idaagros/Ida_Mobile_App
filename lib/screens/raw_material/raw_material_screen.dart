@@ -360,7 +360,7 @@ class _RawMaterialScreenState extends State<RawMaterialScreen> {
     final noVeh = toD(checks['no_vehicle']).round();
     final mism = toD(checks['tally_mismatch']).round();
     final alerts = <Map<String, dynamic>>[
-      for (final k in const ['rate_alerts', 'deduction_alerts', 'weight_alerts', 'vehicle_alerts'])
+      for (final k in const ['rate_alerts', 'deduction_alerts', 'weighbridge_alerts', 'weight_alerts', 'vehicle_alerts'])
         ...((checks[k] as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)),
     ]..sort((a, b) => b['date'].toString().compareTo(a['date'].toString()));
     final checkCount = dups.length + alerts.length + (missing.isNotEmpty ? 1 : 0) + (noVeh > 0 ? 1 : 0) + (mism > 0 ? 1 : 0);

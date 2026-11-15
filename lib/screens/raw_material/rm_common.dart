@@ -490,6 +490,8 @@ String alertText(Map a, {bool withParty = true}) {
   final usual = toD(a['usual']);
   final value = toD(a['value']);
   final kind = a['kind'];
+  if (a['field'] == 'weighbridge')
+    return '$who$when: weighbridge charge is ${inr(value)}, it should be ${inr(usual)}. Typed as a percentage by mistake?';
   if (a['field'] == 'weight')
     return "$who$when was ${mt(value)} MT; this supplier's usual load is about ${mt(usual)} MT.";
   if (a['field'] == 'vehicle') {
@@ -519,6 +521,7 @@ String alertText(Map a, {bool withParty = true}) {
 
 String alertShort(Map a) {
   final usual = toD(a['usual']);
+  if (a['field'] == 'weighbridge') return 'weighbridge charge ${inr(toD(a['value']))}, should be ${inr(usual)}';
   if (a['field'] == 'weight') return 'load usually about ${mt(usual)} MT';
   if (a['field'] == 'vehicle') {
     final veh = (a['vehicle'] ?? '').toString();
