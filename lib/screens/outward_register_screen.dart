@@ -234,13 +234,19 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
   }
 
   Future<void> _saveHeaderField(String field, String value) async {
+    // Nothing changed since the last save (or since the record loaded): do nothing.
+    if (fullRecord != null &&
+        (fullRecord![field] ?? '').toString() == value.trim()) {
+      return;
+    }
     try {
       final res = await Api.patch(
         '/outward-register/$recordId',
-        body: jsonEncode({field: value}),
+        body: jsonEncode({field: value.trim()}),
       );
       if (!mounted) return;
       if (res.statusCode == 200) {
+        if (fullRecord != null) fullRecord![field] = value.trim();
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: const Text('Saved'),
           backgroundColor: idaGreen,
@@ -703,7 +709,14 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
     // ambiguity entirely: the value is only ever saved when this field
     // changes AND the user deliberately confirms it (keyboard "done" or
     // the save icon), not based on a focus-transition guess.
-    return TextField(
+    // Saves when the field is left (tapping another field or anywhere else), as well as on the
+    // keyboard's Done key and the tick. Phone / number keyboards have no Done key, which is why
+    // Driver Mobile and Invoice Number used to be lost.
+    return Focus(
+      onFocusChange: (has) {
+        if (!has && enabled && onSubmitted != null) onSubmitted(ctrl.text);
+      },
+      child: TextField(
       controller: ctrl,
       enabled: enabled,
       keyboardType: keyboardType,
@@ -735,7 +748,7 @@ class _OutwardRegisterScreenState extends State<OutwardRegisterScreen> {
             borderRadius: BorderRadius.circular(10),
             borderSide: const BorderSide(color: idaGreen, width: 1.5)),
       ),
-    );
+    ));
   }
 
   Widget _dropdown(String label, int? value, List items,
