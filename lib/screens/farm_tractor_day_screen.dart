@@ -7,7 +7,7 @@
 //     meter hours), acres (optional), estimated diesel
 //   - "Continue unfinished work" for jobs that run over several days
 //   - estimated diesel left in the tank
-// Diesel fill-ups and Setup open from the app bar.
+// Analysis, Diesel fill-ups and Setup open from the app bar.
 //
 // API: GET /farm-tractor/day, PUT /farm-tractor/day-meter,
 //      POST/PATCH/DELETE /farm-tractor/jobs, GET /farm-tractor/diesel/summary
@@ -18,6 +18,7 @@ import '../services/api_service.dart';
 import '../services/responsive.dart';
 import 'agronomy/agronomy_common.dart';
 import 'farm_tractor_diesel_screen.dart';
+import 'farm_tractor_analysis_screen.dart';
 import 'admin/farm_tractor_master_screen.dart';
 
 const _loadLabel = {'heavy': 'Heavy', 'medium': 'Medium', 'light': 'Light'};
@@ -177,6 +178,11 @@ class _FarmTractorDayScreenState extends State<FarmTractorDayScreen> {
         elevation: 0,
         title: const Text('Farm tractor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
         actions: [
+          IconButton(
+            tooltip: 'Analysis',
+            icon: const Icon(Icons.insights_outlined),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FarmTractorAnalysisScreen())),
+          ),
           IconButton(
             tooltip: 'Diesel',
             icon: const Icon(Icons.local_gas_station_outlined),
